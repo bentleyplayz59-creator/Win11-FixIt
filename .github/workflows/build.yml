@@ -1,0 +1,35 @@
+name: Build Win11-FixIt EXE
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "PolicyRepair.ps1"
+      - ".github/workflows/build.yml"
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install ps2exe
+        shell: pwsh
+        run: Install-Module -Name ps2exe -Force -Scope CurrentUser
+
+      - name: Build EXE (UAC elevated)
+        shell: pwsh
+        run: |
+          Invoke-ps2exe -inputFile "PolicyRepair.ps1" -outputFile "Win11-FixIt.exe" `
+            -noConsole -requireAdmin `
+            -title "Win11 Policy Repair Tool" `
+            -product "Win11-FixIt" `
+            -version "1.0.0.0"
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Win11-FixIt
+          path: Win11-FixIt.exe
